@@ -209,9 +209,9 @@ Open:
   upload.
 - Usage stats: done 2026-10-26. Aptabase Cloud app (EU), repo variable
   `WC_APTABASE_KEY` set; checked in the mobile preview (Aptabase answers 200).
-- Play Console (developer account "Caffeine Code", ahmedgamalfarouk0@gmail.com),
-  done 2026-10-26: app World Of Conflict created (`com.worldofconflict.game`,
-  game, free; Play App Signing ToS accepted). Saved: Data safety (as in
+- Play Console (developer account "Caffeine Code"), done 2026-10-26: app World
+  Of Conflict created (`com.worldofconflict.game`, game, free; Play App Signing
+  ToS accepted). Saved: Data safety (as in
   `STORE-LISTING.md`), privacy policy URL, Ads (none), Sign in details (nothing
   restricted), Target audience 13+. Still to do: content rating, store listing
   and assets, then send for review from Publishing overview.
@@ -224,7 +224,7 @@ Steps 1 to 3 (commit, sections 1 and 2, tag `v0.2.0`) are done. Next:
 
 1. Snapshot resume on the phone (section 3): a late World game's resume and
    the once-a-minute snapshot pause. Fill in the 4 GB row in `ANDROID.md`.
-2. Retake the stale store screenshots (`GAMIFICATION-TASKS.md`), finish the
+2. Finish the
    Play Console listing and content rating, D1 keystore and CI secrets.
 3. Bump the version (`npm run version:set -- <next>`), dry-run the release
    workflow, tag, push the tag.

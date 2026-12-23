@@ -1,28 +1,25 @@
 # Play Store listing copy (draft)
 
-Paste into Play Console. "OpenFront" appears only as the licence credit; nothing
-here claims more than the build does. Screenshots, the feature graphic and the
-final mark are owner tasks (see NEXT-STEPS.md section 5).
+Paste into Play Console for the ad-free Android release. Use the current globe
+mark for the first listing; the final rebrand can follow later.
 
 ## Text
 
 - **App name** (30): `World Of Conflict`
-- **Short description** (80): `Offline territory strategy on real maps. Expand, ally, and outlast the bots.`
+- **Short description** (71/80): `Offline strategy game. Conquer territory on 15 maps against AI. No ads.`
 - **Full description** (4000):
 
   ```
-  World Of Conflict is a real-time strategy game about territory. Pick a real-world
-  map, spawn, and grow your borders before the bots grow theirs. Tap a target to
-  attack, hold to open the radial menu, build cities, ports and defences, make
-  alliances, and watch the front line move.
+  Start with a small territory and grow it before your rivals surround you.
+  World Of Conflict is a real-time strategy game you can play offline
+  against AI opponents. No account or ads.
 
   • Fully offline: no account, plays without a connection, no ads.
   • Quick game: a ready-made match in one tap, or tune the map, bots and difficulty.
-  • 15 maps of real geography, from Europe to the whole World.
+  • 15 maps, including the World, Europe, Australia and Mars.
   • Built for landscape phones: a troop-ratio rail (25/50/75/100%), event alerts
     with optional vibration, and a pause card with a safe exit.
-  • Your game is saved automatically. If the phone or the app gets interrupted,
-    CONTINUE replays it where you left off.
+  • Leave a match and pick it up later with Continue and automatic saves.
   • A tutorial for first-time players.
 
   World Of Conflict is free and open source (AGPL-3.0). It is based on
@@ -41,6 +38,7 @@ final mark are owner tasks (see NEXT-STEPS.md section 5).
   theme, no gore).
 - **Content rating**: stylised strategy-map violence; no blood, gambling,
   user-generated content or chat. Answer the IARC questionnaire on that basis.
+- **App access**: all gameplay and settings are accessible without an account.
 - **Data safety**: opt-in anonymous usage stats to Aptabase (off by default;
   builds without `WC_APTABASE_KEY` send nothing). Declare "App activity > App
   interactions" and "App info and performance > Crash logs / Diagnostics"
@@ -55,24 +53,23 @@ final mark are owner tasks (see NEXT-STEPS.md section 5).
 
 ## Assets (1920x1080, landscape) — `docs/mobile/store/play/`
 
-Six screenshots and the 1024x500 feature graphic, composed 2026-10-26 from real
-captures of the mobile build (Chrome at 1920x1080 on a real GPU, not a phone):
-`01-conquer-the-real-world` (World map, HUD hidden), `02-out-expand-every-nation`
-(late-game spectator view of a Europe game, after the scripted player was
-eliminated), `03-tap-to-attack` (own territory and the 25/50/75/100 rail),
-`04-quick-game` (difficulty picker), `05-pick-a-real-map` (map picker, Featured
-tab) and `06-pick-up-where-you-left-off` (home with CONTINUE, a 3:00 save).
-Headlines and claims stay within what the build does (offline, 15 maps, save and
-resume). Set in Barlow Condensed on Night with Gold emphasis, as in `DESIGN.md`.
+Six screenshots and the 1024x500 feature graphic. 01 and 02 were composed on
+2026-10-26 from the mobile build running in desktop Chrome; 03 to 06 on
+2026-12-23 from a debug APK on an emulator (same UI as the release; only About
+shows the DEV BUILD label). Upload in this order:
 
-Not covered yet: an event plate shot ("Germany is attacking you" appears in a
-game but was not caught cleanly), an aftergame screen, and a capture from a
-phone. Shots 02 and 03 are the first to retake on the vivo when you have a
-good mid-game of your own. The older emulator drafts in `docs/mobile/store/`
-(`01-home` to `05-territory`, `feature-graphic`) are superseded.
+1. `01-conquer-the-real-world`: World map with the HUD hidden.
+2. `02-out-expand-every-nation`: late-game spectator view of a Europe match.
+3. `03-tap-to-attack`: five minutes into a Europe match, attacking France, with
+   the 25/50/75/100 troop controls.
+4. `04-quick-game`: difficulty picker, opened from the PLAY button.
+5. `05-pick-a-real-map`: map picker with the featured maps.
+6. `06-pick-up-where-you-left-off`: home screen with a saved game and CONTINUE.
 
-App icon: the adaptive icon (replace `res/drawable/wc_mark.xml` first if the
-final mark exists). Not generated here: the mark (B8) is still open.
+The remaining emulator drafts in `docs/mobile/store/` are separate from this
+upload set.
+
+App icon: `icon-512.png`, a 512×512 PNG based on the Android launcher globe.
 
 ## Closed test (new personal accounts)
 

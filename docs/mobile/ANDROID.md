@@ -1,7 +1,7 @@
 # Android build
 
 The app is the `npm run build-mobile` client (`dist-mobile/`) in a Capacitor
-shell (`capacitor.config.json`, `android/`). Plan: [NEXT-STEPS.md](NEXT-STEPS.md).
+shell (`capacitor.config.ts`, `android/`). Plan: [NEXT-STEPS.md](NEXT-STEPS.md).
 
 ## Debug APK
 
@@ -141,7 +141,9 @@ Every failure prints all problems at once, then stops the build.
 | `WC_GRADLE_FAILED`         | Gradle failed                                     | read the Gradle error above it                                       |
 
 In-app error log codes (About > Copy error log): `save.write_failed`,
-`save.storage_unavailable`, `save.stale`, `save.damaged`, `resume-desync`,
+`save.storage_unavailable`, `save.stale`, `save.damaged`,
+`save.snapshot_failed`, `save.snapshot_mismatch`,
+`save.snapshot_restore_failed`, `save.restore_failed`, `resume-desync`,
 `errlog.clipboard_failed`, `js.error`, `js.unhandled_rejection`,
 `worker.error`, `fatal.<kind>` (`map_load`, `crashed`, `gl_lost`,
 `cant_start`, `spawn_failed`).
@@ -155,10 +157,16 @@ In-app error log codes (About > Copy error log): `save.write_failed`,
 ### Save and resume
 
 A save is the game's turn list, written every 60 s of game time, when the app
-goes to the background and on EXIT TO HOME. CONTINUE starts a fresh game and the
-existing rejoin path feeds it every saved turn, so the worker catches up (a
-longer game takes longer). A save from another release build is discarded at
-boot with a notice. Dev builds never go stale; set
+goes to the background and on EXIT TO HOME, plus an engine snapshot. CONTINUE
+restores the snapshot and replays only the turns after it; without a usable
+snapshot it replays every turn (a longer game takes longer).
+
+Saves survive app updates, v0.2.0's included. Only a change to the simulation
+(game rules, shipped map data, what an intent does) makes one stale: bump
+`RULES_VERSION` in `src/client/mobile/SaveStore.ts` with it, and the old save is
+discarded at boot with a notice. `tests/SaveResume.test.ts` pins a scripted
+game's hash and fails when the simulation changed; map data it does not cover,
+so bump by hand when a shipped map changes. Set
 `localStorage["wc.dev.autosaveSeconds"]` to shorten the interval (ignored in
 release builds). To test a kill: play a minute,
 `adb shell am force-stop com.worldofconflict.game`, relaunch, CONTINUE.
