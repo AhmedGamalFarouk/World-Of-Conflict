@@ -5,6 +5,7 @@
 import { html, LitElement, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { translateText } from "../Utils";
+import { adPrivacyOptionsRequired, showAdPrivacyOptions } from "./Ads";
 import {
   analyticsAvailable,
   analyticsConsent,
@@ -14,6 +15,7 @@ import {
   AGPL_URL,
   appVersion,
   CC_BY_SA_URL,
+  creditsLink,
   isDevBuild,
   OPENFRONT_SOURCE_URL,
   PRIVACY_URL,
@@ -194,8 +196,13 @@ export class WcAbout extends LitElement {
       </div>
 
       <p class="wc-label">${translateText("mobile.about_credits")}</p>
+      <p><bdi>${translateText("main.copyright")}</bdi></p>
       <p>${translateText("mobile.about_assets")}</p>
       <div class="wc-about-links">
+        ${this.link(
+          creditsLink(version),
+          translateText("mobile.about_credits_link"),
+        )}
         ${this.link(
           OPENFRONT_SOURCE_URL,
           translateText("mobile.about_openfront_source"),
@@ -247,6 +254,14 @@ export class WcAbout extends LitElement {
                   ? "mobile.about_analytics_on"
                   : "mobile.about_analytics_off",
               )}
+            </button>`
+          : nothing}
+        ${adPrivacyOptionsRequired()
+          ? html`<button
+              class="wc-about-link"
+              @click=${() => void showAdPrivacyOptions()}
+            >
+              ${translateText("mobile.about_ad_privacy")}
             </button>`
           : nothing}
       </div>

@@ -1387,10 +1387,7 @@
     "text": "For fullscreen, add OpenFront to your Home Screen"
   },
   "kick_reason": {
-    "admin": "Kicked by an admin",
-    "duplicate_session": "Kicked from game (you may have been playing on another tab)",
     "host_left": "The host has left the lobby.",
-    "lobby_creator": "Kicked by lobby creator",
     "match_cancelled": "Match cancelled: a player failed to connect. You have not lost any ELO."
   },
   "lang": {
@@ -1716,11 +1713,13 @@
   },
   "mobile": {
     "about": "About",
+    "about_ad_privacy": "Ad privacy choices",
     "about_analytics_off": "Usage stats: off",
     "about_analytics_on": "Usage stats: on",
     "about_assets": "Contains assets from OpenFront by the OpenFront contributors (CC BY-SA 4.0). Modified assets are shared under the same license.",
     "about_copy_log": "Copy error log",
     "about_credits": "Credits",
+    "about_credits_link": "Map, flag and icon credits",
     "about_dev_build": "Dev build",
     "about_dev_build_note": "do not share",
     "about_games": "Games: {started} started, {finished} finished",
@@ -1787,6 +1786,8 @@
     "settings_analytics_desc": "Send anonymous stats on modes, maps and errors.",
     "settings_app": "App",
     "settings_battle": "Battle",
+    "settings_build_sounds": "Building and ship sounds",
+    "settings_build_sounds_desc": "Played when you build a structure or send a ship.",
     "settings_camera": "Start on your nation",
     "settings_camera_desc": "The camera moves to your land when the game begins.",
     "settings_display": "Display",
@@ -1816,8 +1817,6 @@
     "settings_style_desc": "Colours and lighting of the battlefield.",
     "settings_style_night": "Night",
     "settings_style_standard": "Standard",
-    "settings_build_sounds": "Building and ship sounds",
-    "settings_build_sounds_desc": "Played when you build a structure or send a ship.",
     "settings_vibration": "Vibration",
     "settings_vibration_desc": "Felt on attacks, warnings and the radial menu.",
     "solo_difficulty": "Difficulty",

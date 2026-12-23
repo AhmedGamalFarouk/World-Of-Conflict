@@ -31,10 +31,11 @@ export function sourceLink(version: string): string {
   return isDevBuild(version) ? SOURCE_URL : `${SOURCE_URL}/tree/${version}`;
 }
 
-/**
- * The build identity a save is stamped with: the release tag, or "DEV" for
- * any other build (which never goes stale, so dev iteration keeps its saves).
- */
+/** The map, flag and icon credits of this version (CREDITS.md). */
+export const creditsLink = (version: string): string =>
+  `${SOURCE_URL}/blob/${isDevBuild(version) ? "main" : version}/CREDITS.md`;
+
+/** The build that wrote a save: the release tag, or "DEV" for any other. */
 export function buildCommit(): string {
   const v = appVersion();
   return isDevBuild(v) ? "DEV" : v;

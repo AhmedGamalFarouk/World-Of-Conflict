@@ -399,6 +399,13 @@ body.mobile-theme .wc-title-actions > :not(.wc-custom, .wc-tutorial) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Arabic letters reach below the line, where overflow: hidden cuts them. */
+.wc-daily-title:dir(rtl),
+body.mobile-theme .wc-save-map:dir(rtl),
+body.mobile-theme .wc-save-meta:dir(rtl) {
+  padding-block-end: 4px;
+  margin-block-end: -4px;
+}
 .wc-daily-sub {
   display: flex;
   align-items: center;
@@ -441,12 +448,12 @@ body.mobile-theme .wc-title-actions > :not(.wc-custom, .wc-tutorial) {
 }
 .wc-play-wrap .wc-play {
   justify-content: flex-start;
-  padding-left: 24px;
+  padding-inline-start: 24px;
 }
 .wc-play-difficulty {
   position: absolute;
   top: 50%;
-  right: 10px;
+  inset-inline-end: 10px;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -532,7 +539,7 @@ body.mobile-theme .wc-save-notice {
   max-width: 360px;
   max-height: 96px;
   padding: 10px 14px;
-  text-align: left;
+  text-align: start;
   font-family: var(--wc-body);
   font-size: 14px;
   line-height: 1.3;
@@ -619,7 +626,8 @@ body.mobile-theme page-footer footer > :not(lang-selector) {
 body.mobile-theme page-footer lang-selector {
   position: fixed;
   top: calc(env(safe-area-inset-top) + 8px);
-  right: calc(env(safe-area-inset-right) + 120px);
+  /* Both sides: upstream's right-4 would win over left alone in Arabic. */
+  inset-inline: auto calc(env(safe-area-inset-right) + 120px);
   bottom: auto;
   display: grid;
   place-items: center;
@@ -647,7 +655,7 @@ body.mobile-theme #page-play nav-utility-icons button {
 }
 body.mobile-theme #page-play > div.fixed > div {
   height: 64px;
-  padding-right: calc(env(safe-area-inset-right) + 16px);
+  padding-inline-end: calc(env(safe-area-inset-right) + 16px);
 }
 
 /* The map backdrop reads as atmosphere, not as a second map. */
@@ -724,8 +732,8 @@ body.mobile-theme help-modal .text-blue-300 {
 }
 
 /* Loading card (GameStartingModal has no mobile classes, so by position): a
-   plate, with upstream's copyright, Credits link and licence line hidden (the
-   licence stays in About). The last line is a Label. */
+   plate. The OpenFront copyright must stay visible here (LICENSE, additional
+   terms); only the code licence line is left to About. Text is a Label. */
 body.mobile-theme game-starting-modal > div:last-child {
   width: min(400px, calc(100vw - 32px));
   padding: 20px 24px;
@@ -741,8 +749,19 @@ body.mobile-theme game-starting-modal > div:last-child {
     inset 0 1px 0 rgb(255 255 255 / 0.08),
     0 4px 10px rgb(0 0 0 / 0.45);
 }
-body.mobile-theme game-starting-modal > div:last-child > :nth-child(-n + 3) {
+body.mobile-theme game-starting-modal > div:last-child > p:nth-child(3) {
   display: none;
+}
+body.mobile-theme game-starting-modal > div:last-child > :nth-child(-n + 2) {
+  margin: 0 0 12px;
+  font-family: var(--wc-body);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--wc-mute);
+}
+body.mobile-theme game-starting-modal > div:last-child > a {
+  text-decoration: underline;
 }
 body.mobile-theme game-starting-modal > div:last-child > p:last-child {
   margin: 0;
@@ -1712,7 +1731,7 @@ body.mobile-theme settings-modal h2 {
   display: inline-block;
   width: 14px;
   height: 14px;
-  margin-right: 5px;
+  margin-inline-end: 5px;
   vertical-align: -2px;
 }
 .wc-res-icon.wc-invert {
@@ -1723,7 +1742,7 @@ body.mobile-theme settings-modal h2 {
 .wc-about-open {
   position: fixed;
   top: calc(env(safe-area-inset-top) + 8px);
-  right: calc(env(safe-area-inset-right) + 176px);
+  inset-inline-end: calc(env(safe-area-inset-right) + 176px);
   /* Above the title page's fixed top bar, beside the flag it lines up with. */
   z-index: 60;
   display: grid;

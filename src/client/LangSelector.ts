@@ -5,7 +5,7 @@ import { desktopSteamLocale } from "./DesktopShell";
 import "./LanguageModal";
 import { LanguageModal } from "./LanguageModal";
 import { isMobileShell } from "./mobile/MobileShell";
-import { formatDebugTranslation } from "./Utils";
+import { formatDebugTranslation, isRTL } from "./Utils";
 
 import en from "../../resources/lang/en.json";
 import metadata from "../../resources/lang/metadata.json";
@@ -300,6 +300,11 @@ export class LangSelector extends LitElement {
       // Its COMMANDER label is a translated attribute (mobile-theme.css).
       "play-page",
     ];
+
+    // Page-level direction, so Arabic lays out right to left everywhere.
+    const root = document.documentElement;
+    root.lang = this.currentLang === "debug" ? "en" : this.currentLang;
+    root.dir = isRTL(this.currentLang) ? "rtl" : "ltr";
 
     // The mobile app's name is its brand, not OpenFront's translated title.
     if (!isMobileShell()) {
