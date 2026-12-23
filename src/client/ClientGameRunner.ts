@@ -85,11 +85,11 @@ import { goldRateTracker } from "./hud/layers/lib/GoldRateTracker";
 import { track } from "./mobile/Analytics";
 import { setGameSnapshotter } from "./mobile/AutoSave";
 import { isDailyId } from "./mobile/DailyChallenge";
-import { appendError } from "./mobile/ErrorLog";
 import { fatalForHeading, GL_LOST, showFatal } from "./mobile/FatalScreen";
 import { vibrate } from "./mobile/Haptics";
 import { isMobileShell } from "./mobile/MobileShell";
 import { gameStarted } from "./mobile/PlayStats";
+import { startResumableWorker } from "./mobile/ResumeWorker";
 import { GameResumedEvent } from "./mobile/SaveEvents";
 import type { SavedGame } from "./mobile/SaveStore";
 import {
@@ -760,25 +760,12 @@ async function createClientGame(
   // render passes need it parsed before createWebGLView runs.
   const atlasDataLoad = preloadAtlasData();
   // A saved game restores its snapshot; one that won't restore replays all.
-  const snapshot = lobbyConfig.resume?.snapshot;
-  let restoredTick = 0;
-  let worker = new WorkerClient(
-    lobbyConfig.gameStartInfo,
-    clientID,
-    snapshot?.bytes,
+  const gameStartInfo = lobbyConfig.gameStartInfo;
+  const { worker, restoredTick } = await startResumableWorker(
+    (snapshot) => new WorkerClient(gameStartInfo, clientID, snapshot),
+    gameStartInfo.gameID,
+    lobbyConfig.resume,
   );
-  try {
-    await worker.initialize();
-    restoredTick = snapshot?.tick ?? 0;
-  } catch (e) {
-    if (!snapshot) throw e;
-    appendError({
-      code: "save.snapshot_restore_failed",
-      message: e instanceof Error ? e.message : String(e),
-    });
-    worker = new WorkerClient(lobbyConfig.gameStartInfo, clientID);
-    await worker.initialize();
-  }
   await atlasDataLoad;
   const gameView = new GameView(
     worker,

@@ -14,11 +14,19 @@ import type {
   StampedIntent,
   Turn,
 } from "@openfront/engine-api/Schemas";
-import { GameConfigSchema } from "@openfront/engine-api/Schemas";
+import {
+  GameConfigSchema,
+  StampedIntentSchema,
+} from "@openfront/engine-api/Schemas";
 import type { WireGameStartInfo } from "@openfront/shared/WireSchemas";
-import { buildCommit } from "./AppInfo";
 
 export const SAVE_VERSION = 1;
+/**
+ * Bump when the simulation changes: rules, shipped map data or what an intent
+ * does. A save only resumes on the rules it was played with, whatever the
+ * build; tests/SaveResume.test.ts pins a game's hash to catch a missed bump.
+ */
+export const RULES_VERSION = 1;
 const DB_NAME = "wc-saves";
 const STORE_NAME = "wc-saves";
 const KEY = "current";
@@ -32,8 +40,10 @@ export interface SavedTurn {
 
 export interface SavedGame {
   version: typeof SAVE_VERSION;
-  /** buildCommit() of the build that wrote it: a save only resumes on it. */
+  /** buildCommit() of the build that wrote it, for the error log. */
   commit: string;
+  /** RULES_VERSION it was played with; saves up to v0.2.0 have none: 1. */
+  rules?: number;
   savedAt: number;
   gameStartInfo: WireGameStartInfo;
   clientID: ClientID;
@@ -113,6 +123,34 @@ export function expandTurns(
   return turns;
 }
 
+/** Sanity bounds for a save read back, checked before anything is allocated. */
+const MAX_SAVE_TURNS = 24 * 60 * 60 * 10; // 24 game hours
+const MAX_TURN_INTENTS = 1000;
+
+const validTurns = (turns: unknown[], turnCount: number): boolean => {
+  let last = -1;
+  for (const t of turns as Partial<SavedTurn>[]) {
+    const n = t?.n;
+    if (
+      !Number.isInteger(n) ||
+      (n as number) <= last ||
+      (n as number) >= turnCount
+    ) {
+      return false;
+    }
+    last = n as number;
+    const intents = t.intents;
+    if (!Array.isArray(intents) || intents.length > MAX_TURN_INTENTS) {
+      return false;
+    }
+    // The worker runs these as is: an unknown or malformed intent is damage.
+    if (!intents.every((i) => StampedIntentSchema.safeParse(i).success)) {
+      return false;
+    }
+  }
+  return true;
+};
+
 /** Validates what came out of storage; throws SaveError("damaged"). */
 export function parseSave(raw: unknown): SavedGame {
   const bad = (why: string): never => {
@@ -124,7 +162,12 @@ export function parseSave(raw: unknown): SavedGame {
   if (typeof s.commit !== "string" || typeof s.savedAt !== "number") {
     return bad("header");
   }
-  if (!Number.isInteger(s.turnCount) || (s.turnCount as number) < 0) {
+  if (s.rules !== undefined && !Number.isInteger(s.rules)) return bad("rules");
+  if (
+    !Number.isInteger(s.turnCount) ||
+    (s.turnCount as number) < 0 ||
+    (s.turnCount as number) > MAX_SAVE_TURNS
+  ) {
     return bad("turnCount");
   }
   if (typeof s.speed !== "number" || typeof s.clientID !== "string") {
@@ -142,13 +185,8 @@ export function parseSave(raw: unknown): SavedGame {
   }
   if (
     !Array.isArray(s.turns) ||
-    s.turns.some(
-      (t) =>
-        !Number.isInteger(t?.n) ||
-        t.n < 0 ||
-        t.n >= (s.turnCount as number) ||
-        !Array.isArray(t.intents),
-    )
+    s.turns.length > (s.turnCount as number) ||
+    !validTurns(s.turns, s.turnCount as number)
   ) {
     return bad("turns");
   }
@@ -177,13 +215,11 @@ export function parseSave(raw: unknown): SavedGame {
   return s as SavedGame;
 }
 
-/** Dev builds report commit DEV and never go stale. */
-export function isStale(
-  save: Pick<SavedGame, "commit">,
-  current = buildCommit(),
-) {
-  return save.commit !== "DEV" && current !== "DEV" && save.commit !== current;
-}
+/** Played with other game rules: replaying its turns would not match. */
+export const isStale = (
+  save: Pick<SavedGame, "rules">,
+  current = RULES_VERSION,
+) => (save.rules ?? 1) !== current;
 
 export interface SaveBackend {
   get(): Promise<unknown>;

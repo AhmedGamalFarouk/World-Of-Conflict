@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   expandTurns,
   parseSave,
+  RULES_VERSION,
   SaveError,
   sparseTurns,
 } from "../src/client/mobile/SaveStore";
@@ -42,6 +43,15 @@ describe("resuming a saved game by replaying its turns", () => {
       turns.push(s.turn);
       hashes.push(s.hash);
     }
+
+    // The simulation changed? Bump RULES_VERSION with this hash, or players'
+    // saves resume into a different game.
+    expect({ rules: RULES_VERSION, hash: hashes[SAVED_AT + MORE - 1] }).toEqual(
+      {
+        rules: 1,
+        hash: 3900384492072229,
+      },
+    );
 
     // Saved at SAVED_AT: through the real sparse form, then expanded.
     const saved = sparseTurns(turns.slice(0, SAVED_AT));

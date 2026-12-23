@@ -973,8 +973,9 @@ export class GameModeSelector extends LitElement {
     if (await allowNewGame()) startQuickGame(lastDifficulty());
   };
 
-  private customGameOffline = async () => {
-    if (await allowNewGame()) this.openSinglePlayerModal();
+  // Opening the setup screen keeps the save; its START asks before a new game.
+  private customGameOffline = () => {
+    this.openSinglePlayerModal();
   };
 
   // Only changes the remembered difficulty; PLAY starts the game.

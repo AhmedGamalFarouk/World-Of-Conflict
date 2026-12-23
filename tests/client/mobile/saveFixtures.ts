@@ -2,6 +2,7 @@ import type {
   SaveBackend,
   SavedGame,
 } from "../../../src/client/mobile/SaveStore";
+import { RULES_VERSION } from "../../../src/client/mobile/SaveStore";
 import { scriptedGameStart } from "../../util/ScriptedGame";
 
 /** An in-memory slot standing in for IndexedDB. */
@@ -33,6 +34,7 @@ export function makeSave(over: Partial<SavedGame> = {}): SavedGame {
   return {
     version: 1,
     commit: "DEV",
+    rules: RULES_VERSION,
     savedAt: 1_000_000,
     gameStartInfo: {
       gameID: info.gameID,

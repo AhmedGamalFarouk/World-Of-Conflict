@@ -71,16 +71,75 @@ describe("SaveStore", () => {
 });
 
 describe("isStale", () => {
-  it("a save from another release build is stale; dev builds never are", () => {
-    expect(isStale({ commit: "v0.2.0" }, "v0.2.1")).toBe(true);
-    expect(isStale({ commit: "v0.2.0" }, "v0.2.0")).toBe(false);
-    expect(isStale({ commit: "v0.2.0" }, "DEV")).toBe(false);
-    expect(isStale({ commit: "DEV" }, "v0.2.0")).toBe(false);
+  it("only other game rules make a save stale, never another build", () => {
+    expect(isStale(makeSave({ commit: "v0.2.0", rules: 1 }), 1)).toBe(false);
+    expect(isStale(makeSave({ rules: 1 }), 2)).toBe(true);
+    expect(isStale(makeSave({ rules: 2 }), 1)).toBe(true); // a downgrade
+  });
+
+  it("a save from v0.2.0, which has no rules number, is on rules 1", async () => {
+    const old = makeSave({ commit: "v0.2.0" });
+    delete old.rules;
+    const store = new SaveStore(async () => memoryBackend(old).backend);
+    const read = (await store.read())!;
+    expect(isStale(read, 1)).toBe(false);
+    expect(isStale(read, 2)).toBe(true);
+  });
+
+  it("a rules number that is no integer is damage", () => {
+    expect(() => parseSave(makeSave({ rules: "1" as never }))).toThrow(
+      /damaged: rules/,
+    );
   });
 });
 
 describe("saved snapshot", () => {
   const bytes = new Uint8Array([9]);
+
+  it("a save with an unknown or malformed intent is damaged", async () => {
+    const good = { type: "toggle_pause", paused: true, clientID: "client01" };
+    expect(
+      parseSave(makeSave({ turns: [{ n: 5, intents: [good] }] } as never))
+        .turns[0].intents,
+    ).toEqual([good]);
+    for (const intents of [
+      [{ type: "nuke_everything", clientID: "client01" }],
+      [{ type: "toggle_pause", paused: "yes", clientID: "client01" }],
+      [{ type: "toggle_pause", paused: true }],
+    ]) {
+      const raw = makeSave({ turns: [{ n: 5, intents }] } as never);
+      expect(() => parseSave(raw)).toThrow(/damaged: turns/);
+      // From storage it is reported damaged, so it never reaches the worker.
+      const store = new SaveStore(async () => memoryBackend(raw).backend);
+      await expect(store.read()).rejects.toMatchObject({ kind: "damaged" });
+    }
+  });
+
+  it("an oversized or out of order turn list is damaged", () => {
+    expect(() => parseSave(makeSave({ turnCount: 1e9 }))).toThrow(
+      /damaged: turnCount/,
+    );
+    const twice = makeSave({
+      turns: [
+        { n: 5, intents: [] },
+        { n: 5, intents: [] },
+      ],
+    });
+    expect(() => parseSave(twice)).toThrow(/damaged: turns/);
+    const flood = makeSave({
+      turns: [
+        {
+          n: 5,
+          intents: Array(1001).fill({
+            type: "toggle_pause",
+            paused: true,
+            clientID: "c1",
+          }),
+        },
+      ],
+    } as never);
+    expect(() => parseSave(flood)).toThrow(/damaged: turns/);
+  });
 
   it("a save with a snapshot reads back; a bad one is damaged", () => {
     const ok = makeSave({ turnCount: 50, snapshot: { tick: 50, bytes } });

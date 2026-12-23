@@ -2,6 +2,7 @@
 // plate shows, the "discard?" confirmation every new game start goes through,
 // and the CONTINUE tap itself. Game-side capture is AutoSave.ts.
 import { getMapName, translateText } from "../Utils";
+import { buildCommit } from "./AppInfo";
 import { appendError } from "./ErrorLog";
 import { gameEnded } from "./PlayStats";
 import {
@@ -52,7 +53,7 @@ function summary(save: SavedGame): HomeSave {
 }
 
 /**
- * Boot: reads the save for the title screen. A save from another build, or
+ * Boot: reads the save for the title screen. A save from other game rules, or
  * one that can't be read, is discarded here with a notice in the card's
  * slot, recorded as an abandoned game and logged.
  */
@@ -68,7 +69,7 @@ async function readHomeSave(): Promise<void> {
     if (isStale(save)) {
       appendError({
         code: "save.stale",
-        commits: `${save.commit} -> current`,
+        commits: `${save.commit} -> ${buildCommit()}`,
       });
       gameEnded("abandoned", elapsedSeconds(save));
       await saveStore.clear().catch(() => {});

@@ -387,16 +387,7 @@ export class GameRightSidebar extends LitElement implements Controller {
   private async keepGameOnExit() {
     const saver = activeAutoSaver();
     if (!isMobileShell() || !this._isSinglePlayer || !saver?.active) return;
-    const saved = await Promise.race([
-      saver.saveNow(),
-      new Promise<boolean>((r) => setTimeout(() => r(false), 3000)),
-    ]);
-    if (saved) return;
-    saver.dispose();
-    // An earlier autosave of this game stays, and CONTINUE offers it: the
-    // game's end is counted when that save is played out or discarded.
-    if (saver.lastSavedAt !== null) return;
-    await saver.finish();
+    if (await saver.saveForExit()) return;
     gameEnded("quit", this.game.ticks() / 10, landPercent(this.game));
   }
 
