@@ -31,6 +31,8 @@ import {
 } from "../../Cosmetics";
 import { isDesktopShell } from "../../DesktopShell";
 import { gamePortal } from "../../GamePortal";
+import { adGameFinished, showAdAfterGame } from "../../mobile/Ads";
+import { activeAutoSaver } from "../../mobile/AutoSave";
 import { dailyEnded } from "../../mobile/DailyChallenge";
 import { landPercent } from "../../mobile/Funnel";
 import { isOffline } from "../../mobile/MobileShell";
@@ -671,6 +673,7 @@ export class WinModal extends LitElement implements Controller {
         rivalCount(this.game),
       );
       gameEnded(reason, this.game.ticks() / 10, land);
+      adGameFinished();
       dailyEnded(this.game.gameID(), reason, this.game.ticks() / 10);
       // Elimination ends the player's game too: nothing left to resume.
       this.eventBus.emit(new GameOverEvent(reason));
@@ -856,7 +859,9 @@ export class WinModal extends LitElement implements Controller {
     });
   }
 
-  private _handleExit() {
+  // The one place an optional ad may show (docs/mobile/ADS.md).
+  private async _handleExit() {
+    await showAdAfterGame({ saving: activeAutoSaver()?.saving ?? false });
     this.hide();
     window.location.href = homeHref();
   }

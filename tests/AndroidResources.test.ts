@@ -29,6 +29,36 @@ describe("android resources", () => {
     expect(launch).not.toMatch(/drawable\/splash|wc_mark/);
   });
 
+  // Ads are off (docs/mobile/ADS.md): the filed "no ads, no advertising ID"
+  // declarations hold only while no ads SDK, app id or AD_ID is in the APK.
+  it("keeps ad metadata and permission out of the default manifest", () => {
+    const manifest = read("android/app/src/main/AndroidManifest.xml");
+    expect(manifest).not.toMatch(/gms\.ads|AD_ID/);
+    const pkg = JSON.parse(read("package.json")) as {
+      dependencies?: Record<string, string>;
+    };
+    expect(pkg.dependencies?.["@capacitor-community/admob"]).toBe("8.2.1");
+    const overlay = read("android/app/src/ads/AndroidManifest.xml");
+    expect(overlay).toContain("com.google.android.gms.ads.APPLICATION_ID");
+    expect(overlay).toContain("${admobAppId}");
+    expect(overlay).toContain("com.google.android.gms.permission.AD_ID");
+    const gradle = read("android/app/build.gradle");
+    expect(gradle).toContain("if (nativeAds) {");
+    expect(gradle).toContain(
+      "sourceSets.debug.manifest.srcFile 'src/ads/AndroidManifest.xml'",
+    );
+    expect(gradle).toContain(
+      "sourceSets.release.manifest.srcFile 'src/ads/AndroidManifest.xml'",
+    );
+  });
+
+  // Exempts the landscape lock from Android 16's large-screen rules.
+  it("is marked as a game", () => {
+    expect(read("android/app/src/main/AndroidManifest.xml")).toContain(
+      'android:appCategory="game"',
+    );
+  });
+
   it("does not back up app data and ships no unused FileProvider", () => {
     const manifest = read("android/app/src/main/AndroidManifest.xml");
     expect(manifest).toContain('android:allowBackup="false"');

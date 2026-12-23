@@ -138,6 +138,7 @@ import {
   type TurnstileToken,
 } from "./TurnstileToken";
 import { askAnalyticsConsent } from "./mobile/About";
+import { initAds } from "./mobile/Ads";
 import { track } from "./mobile/Analytics";
 import { installErrorLog } from "./mobile/ErrorLog";
 import { installBackButton } from "./mobile/MobileBack";
@@ -2282,7 +2283,11 @@ const bootstrap = () => {
     installErrorLog();
     void loadHomeSave();
     // One event per launch gives retention; asked first on a first launch.
-    void askAnalyticsConsent().then(() => track("app_open"));
+    // The ads consent (UMP) comes after it, never as the same dialog.
+    void askAnalyticsConsent().then(() => {
+      track("app_open");
+      return initAds();
+    });
   }
 
   // Also hide elements after a short delay to catch late-rendered components

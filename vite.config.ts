@@ -13,13 +13,12 @@ import { fileURLToPath } from "url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { createHtmlPlugin } from "vite-plugin-html";
 import { configDefaults } from "vitest/config";
+import { androidAds } from "./scripts/androidAds";
 import {
   checkMobileDist,
   checkReleaseGate,
   copyMobileResources,
 } from "./scripts/mobileBuild";
-import { RELEASE_TAG_RE, SOURCE_URL } from "./src/client/mobile/AppInfo";
-import { curatedMapFolders } from "./src/client/mobile/CuratedMaps";
 import {
   buildPublicAssetManifest,
   copyRootPublicFiles,
@@ -30,6 +29,8 @@ import {
   writePublicAssetManifest,
   writeRootFilesIndex,
 } from "./scripts/PublicAssetManifest";
+import { RELEASE_TAG_RE, SOURCE_URL } from "./src/client/mobile/AppInfo";
+import { curatedMapFolders } from "./src/client/mobile/CuratedMaps";
 
 // Vite already handles these, but its good practice to define them explicitly
 const __filename = fileURLToPath(import.meta.url);
@@ -570,6 +571,10 @@ export default defineConfig(({ mode, command }) => {
       // Opt-in usage stats (src/client/mobile/Analytics.ts); empty = off.
       __WC_APTABASE_KEY__: JSON.stringify(
         isMobile ? (env.WC_APTABASE_KEY ?? "") : "",
+      ),
+      // Optional ads (src/client/mobile/Ads.ts, docs/mobile/ADS.md); empty = off.
+      __WC_ADMOB_INTERSTITIAL__: JSON.stringify(
+        isMobile ? (androidAds(process.env)?.unitId ?? "") : "",
       ),
       "process.env.WEBSOCKET_URL": JSON.stringify(
         isProduction || isMobile ? "" : "localhost:3000",
