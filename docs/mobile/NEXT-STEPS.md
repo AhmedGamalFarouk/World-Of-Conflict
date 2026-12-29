@@ -185,8 +185,8 @@ Open:
 
 ## 5. Owner actions (give each a date in `ANDROID.md`)
 
-- A2 device numbers (section 3). A4 trademark search: "World Of Conflict" in
-  EUIPO, USPTO and the Play Store; record the result here.
+- A2 device numbers (section 3). A4 name: decided 2026-12-29, the app ships as
+  "World Of Conflict" (`com.worldofconflict.game`).
 - B8: the final brand mark (replace `res/drawable/wc_mark.xml` and the web
   wordmark, regenerate adaptive icon). If it is not ready by store asset
   capture, ship the current mark and rebrand in a later minor.
@@ -233,7 +233,7 @@ Steps 1 to 3 (commit, sections 1 and 2, tag `v0.2.0`) are done. Next:
 
 Done when: the closed test ran 14 days with 12+ testers, no unresolved crash
 reports in tester error logs, at least 5 testers finished 3+ games (from their
-pasted play-stats line), A2 numbers and the A4 result are recorded, and the
+pasted play-stats line), A2 numbers are recorded, and the
 signed release APK passed a full offline game plus resume after force-stop.
 
 ## Later (not in v0.2.0)
