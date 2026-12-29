@@ -165,8 +165,8 @@ Saves survive app updates, v0.2.0's included. Only a change to the simulation
 (game rules, shipped map data, what an intent does) makes one stale: bump
 `RULES_VERSION` in `src/client/mobile/SaveStore.ts` with it, and the old save is
 discarded at boot with a notice. `tests/SaveResume.test.ts` pins a scripted
-game's hash and fails when the simulation changed; map data it does not cover,
-so bump by hand when a shipped map changes. Set
+game's hash and the shipped map data, and fails when the simulation or a
+shipped map changed. Set
 `localStorage["wc.dev.autosaveSeconds"]` to shorten the interval (ignored in
 release builds). To test a kill: play a minute,
 `adb shell am force-stop com.worldofconflict.game`, relaunch, CONTINUE.
@@ -194,6 +194,15 @@ activity and ended by itself (a nation won) at game minute 13, so the long
 runs were never completed, and a 4 GB phone will be slower. The first 1,500
 ticks matched the saved hashes (no `resume-desync`). Fps, background cycles,
 back button and reverse landscape are still unmeasured.
+
+Snapshot resume in a long game, checked 2026-12-29 on the Pixel 9 emulator (2 GB
+RAM, `-gpu host`, debug build; emulator numbers, not phone speed): World, Easy,
+400 tribes, played to game minute 18, force-stopped and continued twice. Each
+CONTINUE restored the snapshot (3.6 and 4.5 MB) and replayed about 500 turns
+instead of 9,400 or more. The second resume was compared tick for tick: land,
+troops, gold and units were identical. A snapshot took 200 to 625 ms and memory was
+430 to 590 MB PSS. No `resume-desync` or `save.*` codes. Still to do on a 4 GB
+phone.
 
 ### Release checklist (on the emulator, from the Release asset)
 

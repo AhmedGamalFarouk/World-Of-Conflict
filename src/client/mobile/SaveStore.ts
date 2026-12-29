@@ -24,7 +24,8 @@ export const SAVE_VERSION = 1;
 /**
  * Bump when the simulation changes: rules, shipped map data or what an intent
  * does. A save only resumes on the rules it was played with, whatever the
- * build; tests/SaveResume.test.ts pins a game's hash to catch a missed bump.
+ * build; tests/SaveResume.test.ts pins a game's hash and the shipped map data
+ * to catch a missed bump.
  */
 export const RULES_VERSION = 1;
 const DB_NAME = "wc-saves";

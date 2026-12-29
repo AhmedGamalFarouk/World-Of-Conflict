@@ -122,6 +122,7 @@ Europe that could take minutes, and nothing caps or tests it.
   game's length. Checked in headless Chromium on the GPU: 0.8 MB at game
   minute 1, caught up 1.2 s after the tap, every player identical. A snapshot
   that won't restore falls back to the full replay (`save.snapshot_restore_failed`).
+  Passed on the emulator at game minute 18 (2026-12-29, `ANDROID.md`).
   Still to see on the phone: snapshot time on a late World game (it pauses
   the worker that long once a minute) and a resume with ships and trains moving.
 - Get eliminated, then exit from the win modal and from the pause card: home
