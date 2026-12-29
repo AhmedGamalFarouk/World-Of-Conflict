@@ -68,7 +68,7 @@
     "benchmark": "^2.1.4",
     "canvas": "^3.2.3",
     "compression": "^1.8.1",
-    "concurrently": "^9.2.4",
+    "concurrently": "^9.2.5",
     "cross-env": "^10.1.0",
     "d3": "^7.9.0",
     "eslint": "^10.3.0",
