@@ -24,3 +24,8 @@ updates:
       golang:
         applies-to: security-updates
         patterns: ["*"]
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0 # security updates only

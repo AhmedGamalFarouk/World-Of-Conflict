@@ -7,26 +7,13 @@ const runner = fs.readFileSync(
   "utf-8",
 );
 
+// The fallback itself is tested in ResumeWorker.test.ts; this pins its wiring.
 describe("resume from a snapshot (createClientGame)", () => {
-  const body = runner.slice(
-    runner.indexOf("const snapshot = lobbyConfig.resume?.snapshot;"),
-  );
-
-  it("a snapshot that won't restore falls back to replaying every turn", () => {
-    const fallback = body.slice(
-      body.indexOf("} catch (e) {"),
-      body.indexOf("await atlasDataLoad;"),
+  it("starts the worker through the checked restore", () => {
+    expect(runner).toMatch(
+      /const \{ worker, restoredTick \} = await startResumableWorker\([\s\S]*?lobbyConfig\.resume,\s*\);/,
     );
-    expect(fallback).toContain('code: "save.snapshot_restore_failed"');
-    expect(fallback).toContain(
-      "worker = new WorkerClient(lobbyConfig.gameStartInfo, clientID);",
-    );
-    // Only a restore that worked skips the turns it holds.
-    expect(fallback).not.toContain("restoredTick");
-    expect(body).toMatch(
-      /await worker\.initialize\(\);\s*restoredTick = snapshot\?\.tick \?\? 0;/,
-    );
-    expect(body).toContain(
+    expect(runner).toContain(
       "if (restoredTick > 0) runner.skipRestoredTurns(restoredTick);",
     );
   });

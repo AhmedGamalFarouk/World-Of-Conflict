@@ -12,6 +12,12 @@ describe("workflows", () => {
     ]);
   });
 
+  it("CI runs the whole suite, engine tests included, in four shards", () => {
+    const yml = fs.readFileSync(path.join(dir, "ci.yml"), "utf-8");
+    expect(yml).toContain("shard: [1, 2, 3, 4]");
+    expect(yml).toContain("npx vitest run --shard=${{ matrix.shard }}/4");
+  });
+
   it("the release job never echoes the keystore or passes it on a command line", () => {
     const yml = fs.readFileSync(path.join(dir, "android-release.yml"), "utf-8");
     expect(yml).toContain("if: always()");

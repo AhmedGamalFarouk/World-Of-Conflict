@@ -82,6 +82,7 @@ export class FluentSlider extends LitElement {
       >
         <input
           type="range"
+          dir="ltr"
           .min=${this.min}
           .max=${this.max}
           .step=${this.step}

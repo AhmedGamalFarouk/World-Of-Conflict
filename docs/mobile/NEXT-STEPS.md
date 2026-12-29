@@ -122,6 +122,7 @@ Europe that could take minutes, and nothing caps or tests it.
   game's length. Checked in headless Chromium on the GPU: 0.8 MB at game
   minute 1, caught up 1.2 s after the tap, every player identical. A snapshot
   that won't restore falls back to the full replay (`save.snapshot_restore_failed`).
+  Passed on the emulator at game minute 18 (2026-12-29, `ANDROID.md`).
   Still to see on the phone: snapshot time on a late World game (it pauses
   the worker that long once a minute) and a resume with ships and trains moving.
 - Get eliminated, then exit from the win modal and from the pause card: home
@@ -184,8 +185,8 @@ Open:
 
 ## 5. Owner actions (give each a date in `ANDROID.md`)
 
-- A2 device numbers (section 3). A4 trademark search: "World Of Conflict" in
-  EUIPO, USPTO and the Play Store; record the result here.
+- A2 device numbers (section 3). A4 name: decided 2026-12-29, the app ships as
+  "World Of Conflict" (`com.worldofconflict.game`).
 - B8: the final brand mark (replace `res/drawable/wc_mark.xml` and the web
   wordmark, regenerate adaptive icon). If it is not ready by store asset
   capture, ship the current mark and rebrand in a later minor.
@@ -209,9 +210,9 @@ Open:
   upload.
 - Usage stats: done 2026-10-26. Aptabase Cloud app (EU), repo variable
   `WC_APTABASE_KEY` set; checked in the mobile preview (Aptabase answers 200).
-- Play Console (developer account "Caffeine Code", ahmedgamalfarouk0@gmail.com),
-  done 2026-10-26: app World Of Conflict created (`com.worldofconflict.game`,
-  game, free; Play App Signing ToS accepted). Saved: Data safety (as in
+- Play Console (developer account "Caffeine Code"), done 2026-10-26: app World
+  Of Conflict created (`com.worldofconflict.game`, game, free; Play App Signing
+  ToS accepted). Saved: Data safety (as in
   `STORE-LISTING.md`), privacy policy URL, Ads (none), Sign in details (nothing
   restricted), Target audience 13+. Still to do: content rating, store listing
   and assets, then send for review from Publishing overview.
@@ -224,7 +225,7 @@ Steps 1 to 3 (commit, sections 1 and 2, tag `v0.2.0`) are done. Next:
 
 1. Snapshot resume on the phone (section 3): a late World game's resume and
    the once-a-minute snapshot pause. Fill in the 4 GB row in `ANDROID.md`.
-2. Retake the stale store screenshots (`GAMIFICATION-TASKS.md`), finish the
+2. Finish the
    Play Console listing and content rating, D1 keystore and CI secrets.
 3. Bump the version (`npm run version:set -- <next>`), dry-run the release
    workflow, tag, push the tag.
@@ -232,7 +233,7 @@ Steps 1 to 3 (commit, sections 1 and 2, tag `v0.2.0`) are done. Next:
 
 Done when: the closed test ran 14 days with 12+ testers, no unresolved crash
 reports in tester error logs, at least 5 testers finished 3+ games (from their
-pasted play-stats line), A2 numbers and the A4 result are recorded, and the
+pasted play-stats line), A2 numbers are recorded, and the
 signed release APK passed a full offline game plus resume after force-stop.
 
 ## Later (not in v0.2.0)

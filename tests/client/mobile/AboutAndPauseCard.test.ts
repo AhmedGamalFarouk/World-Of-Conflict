@@ -1,9 +1,13 @@
 import { GameType } from "@openfront/engine-api/game/GameTypes";
 import { EventBus } from "@openfront/shared/EventBus";
+import fs from "fs";
+import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "../../../src/client/GameStartingModal";
 import "../../../src/client/hud/layers/GameRightSidebar";
 import type { GameRightSidebar } from "../../../src/client/hud/layers/GameRightSidebar";
 import { openAbout } from "../../../src/client/mobile/About";
+import { creditsLink } from "../../../src/client/mobile/AppInfo";
 import {
   AutoSaver,
   setActiveAutoSaver,
@@ -43,6 +47,42 @@ describe("About", () => {
     [...el.querySelectorAll<HTMLButtonElement>("button.wc-about-link")].find(
       (b) => b.textContent?.includes("about_copy_log"),
     )!;
+
+  // LICENSE, additional terms: the notice stays in a visible place.
+  it("shows OpenFront's copyright and links to this version's credits", async () => {
+    const el = await show();
+    expect(el.textContent).toContain("main.copyright");
+    expect(
+      el.querySelector(`a[href="${creditsLink("dev")}"]`)?.textContent,
+    ).toContain("mobile.about_credits_link");
+    expect(creditsLink("v0.3.0")).toMatch(/\/blob\/v0\.3\.0\/CREDITS\.md$/);
+  });
+
+  it("the phone's loading card keeps the copyright and Credits visible", async () => {
+    const style = document.createElement("style");
+    style.textContent = fs.readFileSync(
+      path.join(
+        import.meta.dirname,
+        "../../../src/client/mobile/mobile-theme.css",
+      ),
+      "utf-8",
+    );
+    document.head.append(style);
+    document.body.classList.add("mobile-theme");
+    const modal = document.createElement("game-starting-modal") as Updatable;
+    document.body.append(modal);
+    await modal.updateComplete;
+    const display = (sel: string) =>
+      getComputedStyle(modal.querySelector(sel)!).display;
+    expect(modal.textContent).toContain("main.copyright");
+    expect(display("div:last-child > div")).not.toBe("none");
+    expect(display("a")).not.toBe("none");
+    // Proves the theme applies: the code licence line is left to About.
+    expect(display("div:last-child > p:nth-child(3)")).toBe("none");
+    modal.remove();
+    style.remove();
+    document.body.classList.remove("mobile-theme");
+  });
 
   it("hides the median line below 3 won or lost games, marks it provisional below 10", async () => {
     gameEnded("win", 600);

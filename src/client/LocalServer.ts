@@ -222,6 +222,7 @@ export class LocalServer {
       speed: () => this.replaySpeedMultiplier,
       hashes: () => [...this.stateHashes],
       resumedFrom: this.lobbyConfig.resume?.snapshot,
+      resumedSavedAt: this.lobbyConfig.resume?.savedAt,
     });
     this.saver.listenForBackground();
     setActiveAutoSaver(this.saver);

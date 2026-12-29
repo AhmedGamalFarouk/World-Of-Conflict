@@ -1,10 +1,15 @@
 import type { Turn } from "@openfront/engine-api/Schemas";
 import type { Game } from "@openfront/engine/game/Game";
 import type { GameRunner } from "@openfront/engine/GameRunner";
+import { createHash } from "crypto";
+import { readFileSync } from "fs";
+import path from "path";
 import { describe, expect, it } from "vitest";
+import { curatedMapFolders } from "../src/client/mobile/CuratedMaps";
 import {
   expandTurns,
   parseSave,
+  RULES_VERSION,
   SaveError,
   sparseTurns,
 } from "../src/client/mobile/SaveStore";
@@ -43,6 +48,15 @@ describe("resuming a saved game by replaying its turns", () => {
       hashes.push(s.hash);
     }
 
+    // The simulation changed? Bump RULES_VERSION with this hash, or players'
+    // saves resume into a different game.
+    expect({ rules: RULES_VERSION, hash: hashes[SAVED_AT + MORE - 1] }).toEqual(
+      {
+        rules: 1,
+        hash: 3900384492072229,
+      },
+    );
+
     // Saved at SAVED_AT: through the real sparse form, then expanded.
     const saved = sparseTurns(turns.slice(0, SAVED_AT));
     expect(saved.length).toBeLessThan(SAVED_AT); // quiet turns are not stored
@@ -66,6 +80,55 @@ describe("resuming a saved game by replaying its turns", () => {
       expect(s.hash).toBe(hashes[i]);
     }
   }, 300_000);
+});
+
+const MAP_FILES = ["map.bin", "map4x.bin", "map16x.bin", "manifest.json"];
+
+function mapDigest(folder: string): string {
+  const sha = createHash("sha256");
+  for (const file of MAP_FILES) {
+    const bytes = readFileSync(
+      path.join(__dirname, "../resources/maps", folder, file),
+    );
+    sha.update(`${folder}/${file}\n`);
+    // A CRLF checkout of the JSON is the same map.
+    sha.update(
+      file.endsWith(".json")
+        ? bytes.toString("utf8").replace(/\r\n/g, "\n")
+        : bytes,
+    );
+  }
+  return sha.digest("hex").slice(0, 16);
+}
+
+describe("shipped map data", () => {
+  it("changes only together with RULES_VERSION", () => {
+    const maps = Object.fromEntries(
+      curatedMapFolders().map((folder) => [folder, mapDigest(folder)]),
+    );
+    // A map changed or removed? Bump RULES_VERSION with its digest, never only
+    // update the digest. A newly shipped map just needs its own entry.
+    expect({ rules: RULES_VERSION, maps }).toEqual({
+      rules: 1,
+      maps: {
+        australia: "47cf62c8be2688ec",
+        baltics: "6d916da79557cdc5",
+        benelux: "0a63d6d559ca3fa0",
+        blacksea: "441fc71a765dd34f",
+        bosphorusstraits: "1ab22b03ab8fc81a",
+        caucasus: "5db73cab83ece4ca",
+        europe: "9460ae074b676eef",
+        europeclassic: "a52b58fda9ec9041",
+        germany: "417fe740cdfeeb27",
+        italia: "13478e2f44143d8d",
+        mars: "5b05524054992bb2",
+        mena: "5e7c6a259d0a4287",
+        oceania: "abd3c61fa5d3ddbe",
+        pangaea: "cdc4595be0f3cc8a",
+        world: "9f48634c5c7e7ff7",
+      },
+    });
+  });
 });
 
 describe("sparse turn lists", () => {

@@ -182,6 +182,7 @@ async function onMessage(e: MessageEvent<MainThreadMessage>) {
             sendMessage({
               type: "initialized",
               id: message.id,
+              restored: gr.restored,
             } as InitializedMessage);
             return gr;
           },

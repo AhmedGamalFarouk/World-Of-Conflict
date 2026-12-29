@@ -217,8 +217,6 @@ dependency), so reasons to return stay inside the app.
   better (balance call).
 - "Nations out" in the recap excludes tribes; counting everyone gave readings
   like 3/472 in a custom game.
-- Screenshots `04-quick-game` and the home shot in `docs/mobile/store/play/`
-  show the old buttons; retake before submitting the listing.
 - Still untested on a device: a whole first game with the tutorial live, a
   milestone firing in play. The funnel events have not been seen arriving at
   Aptabase.

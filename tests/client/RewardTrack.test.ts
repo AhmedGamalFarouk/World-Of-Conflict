@@ -19,6 +19,9 @@ vi.mock("../../src/client/ProgressionApi", () => ({
   fetchProgressionConfig: vi.fn(async () => false),
 }));
 
+// A case that takes ~0.5 s alone can pass the 5 s default beside other files.
+vi.setConfig({ testTimeout: 30_000 });
+
 import type {
   ProgressionConfig,
   PublicProgress,

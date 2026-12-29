@@ -86,6 +86,15 @@ export interface RunTurnsMessage extends BaseWorkerMessage {
 // Messages from worker to main thread
 export interface InitializedMessage extends BaseWorkerMessage {
   type: "initialized";
+  /** Set when the game was restored from a snapshot: what the bytes held. */
+  restored?: RestoredSnapshot;
+}
+
+export interface RestoredSnapshot {
+  /** The tick the game resumes at: the next turn run is this one. */
+  tick: number;
+  /** The game the snapshot was taken of; null if it didn't record one. */
+  gameID: string | null;
 }
 
 /** The game couldn't be started; `error` says why. */

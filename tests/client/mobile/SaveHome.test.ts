@@ -11,9 +11,6 @@ vi.mock("../../../src/client/mobile/SaveStore", async (importOriginal) => {
   return {
     ...m,
     saveStore: new m.SaveStore(async () => holder.backend as never),
-    // The test build is DEV; pretend to be release v0.2.1 for staleness.
-    isStale: (s: { commit: string }) =>
-      s.commit !== "DEV" && s.commit !== "v0.2.1",
   };
 });
 
@@ -35,7 +32,7 @@ import {
   loadHomeSave,
   resetHomeSaveForTests,
 } from "../../../src/client/mobile/SaveHome";
-import { saveStore } from "../../../src/client/mobile/SaveStore";
+import { RULES_VERSION, saveStore } from "../../../src/client/mobile/SaveStore";
 
 let mem: ReturnType<typeof memoryBackend>;
 
@@ -65,8 +62,15 @@ describe("loadHomeSave", () => {
     });
   });
 
-  it("discards a save from another version, with a notice, a stat and a log entry", async () => {
-    mem.slot.value = makeSave({ commit: "v0.2.0", turnCount: 600 });
+  it("keeps a save another build wrote on the same rules", async () => {
+    mem.slot.value = makeSave({ commit: "v0.2.0" });
+    await loadHomeSave();
+    expect(homeSave().kind).toBe("save");
+    expect(mem.slot.value).toBeDefined();
+  });
+
+  it("discards a save from other rules, with a notice, a stat and a log entry", async () => {
+    mem.slot.value = makeSave({ rules: RULES_VERSION + 1, turnCount: 600 });
     await loadHomeSave();
     expect(homeSave()).toEqual({ kind: "notice", key: "save.stale" });
     expect(mem.slot.value).toBeUndefined();

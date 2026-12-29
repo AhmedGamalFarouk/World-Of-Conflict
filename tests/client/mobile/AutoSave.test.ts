@@ -16,7 +16,7 @@ const turns = (n: number, withIntent: number[] = []) =>
   Array.from({ length: n }, (_, i) => ({
     turnNumber: i,
     intents: withIntent.includes(i)
-      ? [{ type: "toggle_pause", paused: true, clientID: "c1" }]
+      ? [{ type: "toggle_pause", paused: true, clientID: "client01" }]
       : [],
   })) as never;
 
@@ -240,6 +240,73 @@ describe("AutoSaver", () => {
     await saver.saveNow();
     saver.dispose();
     expect((await store.read())?.turnCount).toBe(100);
+  });
+
+  it("exit after CONTINUE keeps the resumed save when the write fails", async () => {
+    const mem = memoryBackend();
+    const store = new SaveStore(async () => mem.backend);
+    expect(
+      await store.write(makeSave({ turnCount: 1200 }), store.currentEpoch),
+    ).toBe(true);
+    const saver = new AutoSaver(
+      {
+        turns: () => turns(1300),
+        gameStartInfo: makeSave().gameStartInfo,
+        clientID: "c1",
+        speed: () => 1,
+        hashes: () => [],
+        resumedSavedAt: 1_000_000,
+      },
+      store,
+      600,
+    );
+    expect(saver.lastSavedAt).toBe(1_000_000);
+    mem.failNext.put = new DOMException("full", "QuotaExceededError");
+    expect(await saver.saveForExit()).toBe(true);
+    expect(saver.active).toBe(false);
+    expect((await store.read())?.turnCount).toBe(1200);
+    expect(mem.log).not.toContain("delete");
+  });
+
+  it("exit after CONTINUE keeps the resumed save when the write is too slow", async () => {
+    const mem = memoryBackend();
+    const store = new SaveStore(async () => mem.backend);
+    await store.write(makeSave(), store.currentEpoch);
+    const put = mem.backend.put;
+    mem.backend.put = () => new Promise(() => {}); // never lands
+    const saver = new AutoSaver(
+      {
+        turns: () => turns(1300),
+        gameStartInfo: makeSave().gameStartInfo,
+        clientID: "c1",
+        speed: () => 1,
+        hashes: () => [],
+        resumedSavedAt: 1_000_000,
+      },
+      store,
+      600,
+    );
+    expect(await saver.saveForExit(20)).toBe(true);
+    mem.backend.put = put;
+    // The hung write holds the store's queue: look at the slot itself.
+    expect((mem.slot.value as { turnCount: number }).turnCount).toBe(1200);
+    expect(mem.log).not.toContain("delete");
+  });
+
+  it("exit does not hang when the only write never lands", async () => {
+    const { saver, mem, setTurns } = setup();
+    setTurns(100);
+    mem.backend.put = () => new Promise(() => {});
+    expect(await saver.saveForExit(20)).toBe(false);
+    expect(saver.active).toBe(false);
+  });
+
+  it("exit with no save at all ends the game and clears the slot", async () => {
+    const { saver, mem, setTurns } = setup();
+    setTurns(100);
+    mem.failNext.put = new DOMException("full", "QuotaExceededError");
+    expect(await saver.saveForExit()).toBe(false);
+    expect(mem.log).toContain("delete");
   });
 
   it("the dev override works in dev builds only", () => {

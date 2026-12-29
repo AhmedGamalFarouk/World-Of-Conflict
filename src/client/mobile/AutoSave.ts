@@ -12,6 +12,7 @@ import type { WireGameStartInfo } from "@openfront/shared/WireSchemas";
 import { appVersion, buildCommit, isDevBuild } from "./AppInfo";
 import { appendError } from "./ErrorLog";
 import {
+  RULES_VERSION,
   SAVE_VERSION,
   SaveError,
   SaveStore,
@@ -53,6 +54,8 @@ export interface AutoSaveSource {
   hashes(): readonly [number, number][];
   /** The snapshot this game was resumed from, still valid for its turns. */
   resumedFrom?: SavedSnapshot;
+  /** When the save this game was resumed from was written: it is still kept. */
+  resumedSavedAt?: number;
 }
 
 /** Asks the worker for its state; set by the running game (ClientGameRunner). */
@@ -105,6 +108,12 @@ export class AutoSaver {
   ) {
     this.epochAtStart = store.currentEpoch;
     this.snapshot = source.resumedFrom;
+    this._lastSavedAt = source.resumedSavedAt ?? null;
+  }
+
+  /** The resume rejected this snapshot: saves leave it out until a new one. */
+  dropSnapshot(bad: SavedSnapshot): void {
+    if (this.snapshot === bad) this.snapshot = undefined;
   }
 
   /** False once the game is over or abandoned: nothing more will be saved. */
@@ -112,9 +121,14 @@ export class AutoSaver {
     return !this.stopped;
   }
 
-  /** When the last write landed (ms), or null before the first. */
+  /** When the last write landed (ms), or the resumed save's; null if none. */
   get lastSavedAt(): number | null {
     return this._lastSavedAt;
+  }
+
+  /** A write is running (an ad skips rather than show over it). */
+  get saving(): boolean {
+    return this.inFlight !== null;
   }
 
   /** Three failed writes in a row: the pause card says "Saving paused". */
@@ -165,6 +179,7 @@ export class AutoSaver {
     const save: SavedGame = {
       version: SAVE_VERSION,
       commit: buildCommit(),
+      rules: RULES_VERSION,
       savedAt: this.now(),
       gameStartInfo: this.source.gameStartInfo,
       clientID: this.source.clientID,
@@ -201,6 +216,29 @@ export class AutoSaver {
     }
   }
 
+  /**
+   * EXIT TO HOME: saves now, or keeps an earlier save (this game's, or the one
+   * it was resumed from). False when nothing is saved: the save is cleared
+   * and the game is over, a quit.
+   */
+  async saveForExit(timeoutMs = 3000): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const saved = await Promise.race([
+      this.saveNow(),
+      new Promise<boolean>(
+        (r) => (timer = setTimeout(() => r(false), timeoutMs)),
+      ),
+    ]);
+    clearTimeout(timer);
+    if (saved) return true;
+    this.dispose();
+    // CONTINUE offers the earlier save: the game's end is counted when that
+    // save is played out or discarded.
+    if (this._lastSavedAt !== null) return true;
+    await this.finish(timeoutMs);
+    return false;
+  }
+
   /** Ends autosaving and removes the listener, keeping the saved game. */
   dispose(): void {
     this.stopped = true;
@@ -208,11 +246,17 @@ export class AutoSaver {
     this.unlistenApp = null;
   }
 
-  /** The game is over (win, elimination, abandon): stop and clear the save. */
-  async finish(): Promise<void> {
+  /**
+   * The game is over (win, elimination, abandon): stop and clear the save.
+   * The clear queues behind a write, so a hung one must not hold the exit.
+   */
+  async finish(timeoutMs = 3000): Promise<void> {
     this.dispose();
     try {
-      await this.store.clear();
+      await Promise.race([
+        this.store.clear(),
+        new Promise((r) => setTimeout(r, timeoutMs)),
+      ]);
     } catch {
       // Unavailable storage means there was no save to clear.
     }

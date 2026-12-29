@@ -143,6 +143,7 @@ export async function createGameRunnerFromSnapshot(
   );
   // The client view starts empty; the first tick carries the whole state.
   runner.fullStatePending = true;
+  runner.restored = { tick: game.ticks(), gameID: header.gameID };
   return runner;
 }
 
@@ -157,6 +158,8 @@ export class GameRunner {
   private viewDataStale = true;
   /** Set on a restored runner: the next tick queues the full state. */
   fullStatePending = false;
+  /** Set on a restored runner: the host checks it against what it expected. */
+  restored?: { tick: number; gameID: string | null };
 
   constructor(
     public game: Game,

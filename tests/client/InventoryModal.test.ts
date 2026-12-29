@@ -41,6 +41,9 @@ vi.mock("../../src/client/Cosmetics", async (importOriginal) => ({
   fetchCosmetics: vi.fn(),
 }));
 
+// A case renders every card: ~2.5 s in jsdom on an idle machine.
+vi.setConfig({ testTimeout: 30_000 });
+
 const common = {
   product: null,
   rarity: "common",

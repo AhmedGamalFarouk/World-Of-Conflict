@@ -1,7 +1,7 @@
 # Android build
 
 The app is the `npm run build-mobile` client (`dist-mobile/`) in a Capacitor
-shell (`capacitor.config.json`, `android/`). Plan: [NEXT-STEPS.md](NEXT-STEPS.md).
+shell (`capacitor.config.ts`, `android/`). Plan: [NEXT-STEPS.md](NEXT-STEPS.md).
 
 ## Debug APK
 
@@ -141,7 +141,9 @@ Every failure prints all problems at once, then stops the build.
 | `WC_GRADLE_FAILED`         | Gradle failed                                     | read the Gradle error above it                                       |
 
 In-app error log codes (About > Copy error log): `save.write_failed`,
-`save.storage_unavailable`, `save.stale`, `save.damaged`, `resume-desync`,
+`save.storage_unavailable`, `save.stale`, `save.damaged`,
+`save.snapshot_failed`, `save.snapshot_mismatch`,
+`save.snapshot_restore_failed`, `save.restore_failed`, `resume-desync`,
 `errlog.clipboard_failed`, `js.error`, `js.unhandled_rejection`,
 `worker.error`, `fatal.<kind>` (`map_load`, `crashed`, `gl_lost`,
 `cant_start`, `spawn_failed`).
@@ -155,10 +157,16 @@ In-app error log codes (About > Copy error log): `save.write_failed`,
 ### Save and resume
 
 A save is the game's turn list, written every 60 s of game time, when the app
-goes to the background and on EXIT TO HOME. CONTINUE starts a fresh game and the
-existing rejoin path feeds it every saved turn, so the worker catches up (a
-longer game takes longer). A save from another release build is discarded at
-boot with a notice. Dev builds never go stale; set
+goes to the background and on EXIT TO HOME, plus an engine snapshot. CONTINUE
+restores the snapshot and replays only the turns after it; without a usable
+snapshot it replays every turn (a longer game takes longer).
+
+Saves survive app updates, v0.2.0's included. Only a change to the simulation
+(game rules, shipped map data, what an intent does) makes one stale: bump
+`RULES_VERSION` in `src/client/mobile/SaveStore.ts` with it, and the old save is
+discarded at boot with a notice. `tests/SaveResume.test.ts` pins a scripted
+game's hash and the shipped map data, and fails when the simulation or a
+shipped map changed. Set
 `localStorage["wc.dev.autosaveSeconds"]` to shorten the interval (ignored in
 release builds). To test a kill: play a minute,
 `adb shell am force-stop com.worldofconflict.game`, relaunch, CONTINUE.
@@ -186,6 +194,15 @@ activity and ended by itself (a nation won) at game minute 13, so the long
 runs were never completed, and a 4 GB phone will be slower. The first 1,500
 ticks matched the saved hashes (no `resume-desync`). Fps, background cycles,
 back button and reverse landscape are still unmeasured.
+
+Snapshot resume in a long game, checked 2026-12-29 on the Pixel 9 emulator (2 GB
+RAM, `-gpu host`, debug build; emulator numbers, not phone speed): World, Easy,
+400 tribes, played to game minute 18, force-stopped and continued twice. Each
+CONTINUE restored the snapshot (3.6 and 4.5 MB) and replayed about 500 turns
+instead of 9,400 or more. The second resume was compared tick for tick: land,
+troops, gold and units were identical. A snapshot took 200 to 625 ms and memory was
+430 to 590 MB PSS. No `resume-desync` or `save.*` codes. Still to do on a 4 GB
+phone.
 
 ### Release checklist (on the emulator, from the Release asset)
 

@@ -16,12 +16,17 @@ describe("new game entries ask before replacing a save", () => {
   const method = (name: string) =>
     selector.slice(selector.indexOf(`private ${name} =`)).split("};")[0];
 
-  it("PLAY, CUSTOM GAME and TUTORIAL", () => {
-    for (const name of ["playOffline", "customGameOffline", "startTutorial"]) {
+  it("PLAY and TUTORIAL", () => {
+    for (const name of ["playOffline", "startTutorial"]) {
       expect(method(name), name).toContain("allowNewGame()");
     }
     expect(selector).toMatch(/@click=\$\{this\.playOffline\}/);
     expect(selector).toMatch(/@click=\$\{this\.customGameOffline\}/);
+  });
+
+  it("opening CUSTOM GAME keeps the save: only its START asks", () => {
+    expect(method("customGameOffline")).toContain("openSinglePlayerModal()");
+    expect(method("customGameOffline")).not.toMatch(/allowNewGame|discard/);
   });
 
   it("PLAY is one tap: a quick game at the remembered difficulty", () => {

@@ -17,6 +17,7 @@ import { MapFiles } from "@openfront/engine-api/game/MapFiles";
 import { ClientID, GameStartInfo, Turn } from "@openfront/engine-api/Schemas";
 import {
   InitMessage,
+  RestoredSnapshot,
   WorkerMessage,
 } from "@openfront/engine-api/worker/WorkerMessages";
 import {
@@ -89,7 +90,8 @@ export class WorkerClient {
     }
   }
 
-  async initialize(): Promise<void> {
+  /** Resolves with what a restored snapshot held; undefined for a new game. */
+  async initialize(): Promise<RestoredSnapshot | undefined> {
     // The engine fetches nothing: it gets the map in the init message.
     const { gameMap, gameMapSize } = this.gameStartInfo.config;
     const created = createGameWorker();
@@ -119,7 +121,7 @@ export class WorkerClient {
       this.messageHandlers.set(messageId, (message) => {
         if (message.type === "initialized") {
           this.isInitialized = true;
-          resolve();
+          resolve(message.restored);
         } else if (message.type === "init_error") {
           // No game will own this client, so nothing would stop the worker.
           this.cleanup();

@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// cap sync includes the SDK only for an explicitly enabled ads build.
+def nativeAds = findProject(':capacitor-community-admob') != null
+def syncedConfig = file('src/main/assets/capacitor.config.json')
+def adAppId = syncedConfig.exists()
+    ? new groovy.json.JsonSlurper().parse(syncedConfig).plugins?.AdMob?.appId
+    : null
+if (nativeAds != (adAppId != null)) {
+    throw new GradleException('Ads configuration is stale. Rebuild the web app and run npx cap sync android with the same WC_ADMOB_* variables.')
+}
+
 // Upload-key signing for release builds. keystore.properties is git-ignored;
 // see android/keystore.properties.example. Without it, release builds are
 // unsigned and npm run android:release stops with WC_SIGNING_MISSING first.
@@ -43,6 +53,12 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+    if (nativeAds) {
+        defaultConfig.manifestPlaceholders.admobAppId = adAppId
+        buildTypes.debug.manifestPlaceholders.admobAppId = 'ca-app-pub-3940256099942544~3347511713'
+        sourceSets.debug.manifest.srcFile 'src/ads/AndroidManifest.xml'
+        sourceSets.release.manifest.srcFile 'src/ads/AndroidManifest.xml'
     }
 }
 

@@ -18,7 +18,8 @@
     "scripts/replay",
     "scripts/android*.ts",
     "scripts/versionSet.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "capacitor.config.ts"
   ],
   "exclude": [
     "node_modules",

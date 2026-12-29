@@ -355,11 +355,13 @@
   },
   "mobile": {
     "about": "حول",
+    "about_ad_privacy": "خيارات خصوصية الإعلانات",
     "about_analytics_off": "إحصاءات الاستخدام: متوقفة",
     "about_analytics_on": "إحصاءات الاستخدام: مفعّلة",
     "about_assets": "يحتوي على أصول من OpenFront من مساهمي OpenFront (CC BY-SA 4.0). تُشارَك الأصول المعدّلة بالترخيص نفسه.",
     "about_copy_log": "نسخ سجل الأخطاء",
     "about_credits": "الشكر والتقدير",
+    "about_credits_link": "مصادر الخرائط والأعلام والأيقونات",
     "about_dev_build": "إصدار تطويري",
     "about_dev_build_note": "لا تشاركه",
     "about_games": "الألعاب: بدأت {started}، انتهت {finished}",
@@ -488,12 +490,17 @@
     "long_title": "لعبة طويلة",
     "not_now": "ليس الآن",
     "resume_anyway": "المتابعة على أي حال",
-    "resumed_header": "تم الاستئناف · الدور {turn} · حُفظت قبل {minutes} دقيقة",
+    "resumed_header": "تم الاستئناف · حُفظت {ago}",
     "saved_ago": "حُفظت قبل {seconds} ث",
     "saved_min_ago": "حُفظت قبل {minutes} دقيقة",
     "saving_paused": "الحفظ متوقف مؤقتًا",
     "stale": "لعبتك المحفوظة من إصدار أقدم وتعذّرت استعادتها",
-    "resume_standing": "أنت في المركز {rank} بنسبة {percent}% من الأرض"
+    "resume_standing": "أنت في المركز {rank} بنسبة {percent}% من الأرض",
+    "ago_now": "الآن",
+    "ago_min": "قبل {n} دقيقة",
+    "ago_hours": "قبل {n} ساعة",
+    "ago_days": "قبل {n} يوم",
+    "saved_when": "حُفظت {ago}"
   },
   "win_modal": {
     "died": "لقد هُزمت",

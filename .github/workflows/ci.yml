@@ -30,3 +30,24 @@ jobs:
           tests/MobileBuild.test.ts tests/AndroidTools.test.ts
           tests/LayerBoundaries.test.ts tests/Workflows.test.ts
           tests/AndroidResources.test.ts tests/SaveResume.test.ts
+
+  tests:
+    name: Full test suite (shard ${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup npm
+        run: npm install --global --ignore-scripts npm@12.1.0
+      - run: npm run inst
+      # Every test, engine included, split four ways to stay well under 30 min.
+      - run: npx vitest run --shard=${{ matrix.shard }}/4
